@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Materiales y Cotización</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+  <div class="container" id="content">
+    <h2>Calculadora de Materiales y Cotización</h2>
+
+    <div class="cotizacion-metadata">
+      <div class="config-item">
+        <label for="consecutivoCotizacion">Consecutivo Cotización:</label>
+        <input type="text" id="consecutivoCotizacion" value="">
+      </div>
+      <div class="config-item">
+        <label for="responsableCotizacion">Responsable:</label>
+        <input type="text" id="responsableCotizacion" value="">
+      </div>
+      <div class="config-item">
+        <label for="nombreCliente">Nombre del Cliente:</label>
+        <input type="text" id="nombreCliente" value="" placeholder="Ingrese nombre o empresa" required>
+      </div>
+      <div class="config-item">
+        <label for="nit">NIT Empresa:</label>
+        <input type="text" id="nit" value="">
+      </div>
+      <div class="config-item">
+        <label for="telefono">Teléfono Empresa:</label>
+        <input type="text" id="telefono" value="">
+      </div>
+      <div class="config-item">
+        <label for="formaPago">Forma de Pago:</label>
+        <input type="text" id="formaPago" value="">
+      </div>
+      <div class="config-item">
+        <label for="plazoEntrega">Plazo de Entrega:</label>
+        <input type="text" id="plazoEntrega" value="">
+      </div>
+      <div class="config-item">
+        <label for="validezOferta">Validez de la Oferta:</label>
+        <input type="text" id="validezOferta" value="">
+      </div>
+    </div>
+
+    <div class="laser-config">
+      <label style="font-weight: bold; color: #cc6600;">CONFIGURACIÓN COSTOS LÁSER:</label>
+      <div class="config-item"><label for="precioDisenoAlto">Diseño Alto (COP/kg):</label><input type="number" id="precioDisenoAlto" value="4600" step="1"></div>
+      <div class="config-item"><label for="precioDisenoBajo">Diseño Bajo (COP/kg):</label><input type="number" id="precioDisenoBajo" value="4100" step="1"></div>
+      <div class="config-item"><label for="minDiseno">Mínimo Diseño (COP):</label><input type="number" id="minDiseno" value="15000" step="1000"></div>
+      <div class="config-item"><label for="precioPlatinaAlto">Platina Alto (COP/kg):</label><input type="number" id="precioPlatinaAlto" value="2900" step="1"></div>
+      <div class="config-item"><label for="precioPlatinaBajo">Platina Bajo (COP/kg):</label><input type="number" id="precioPlatinaBajo" value="2600" step="1"></div>
+      <div class="config-item"><label for="minPlatina">Mínimo Platina (COP):</label><input type="number" id="minPlatina" value="6000" step="1000"></div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-item">
+        <label for="xlsxFile">Cargar Archivo Materiales (.xlsx):</label>
+        <input type="file" id="xlsxFile" accept=".xlsx">
+      </div>
+      <div class="config-item">
+        <label for="descuentoAumento">Desc/Aum (%):</label>
+        <input type="number" id="descuentoAumento" step="0.01" value="0" style="width: 80px;">
+      </div>
+      <div class="checkbox-item">
+        <input type="checkbox" id="aplicarDescuento">
+        <label for="aplicarDescuento">Aplicar Desc.</label>
+      </div>
+      <div class="checkbox-item">
+        <input type="checkbox" id="aplicarAumento" checked>
+        <label for="aplicarAumento">Aplicar Aum.</label>
+      </div>
+      <button onclick="exportarPDFAlternativo()" id="btnExportarPDF" style="display: none; background-color: #c0392b;">Exportar PDF 📄</button>
+    </div>
+
+    <div class="attachments-section">
+      <div style="margin-bottom: 10px;">
+        <label for="notasObservaciones" style="font-weight: bold; color: #006400;">Notas u Observaciones para el PDF:</label>
+        <textarea id="notasObservaciones" placeholder="Escriba aquí cualquier nota o comentario adicional a incluir en la cotización."></textarea>
+      </div>
+      <div class="config-item" style="min-width: 100%;">
+        <label for="imageFiles" style="font-weight: bold; color: #006400;">Cargar Imágenes (Anexos en PDF - Opcional):</label>
+        <input type="file" id="imageFiles" accept="image/jpeg, image/png, image/jpg" multiple style="width: 100%;">
+        <div class="image-preview" id="imagePreview"></div>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">Cargando materiales por defecto...</div>
+
+    <table id="tabla" style="display: none;">
+      <thead>
+        <tr>
+          <th style="width: 45px;">Cliente Provee</th>
+          <th style="width: 110px;">Material</th>
+          <th style="width: 50px;">Ancho (mm)</th>
+          <th style="width: 50px;">Largo (mm)</th>
+          <th style="width: 55px;">Calibre (mm)</th>
+          <th style="width: 40px;">Cantidad</th>
+          <th style="width: 65px;">Peso Unit. (kg)</th>
+          <th style="width: 75px;">Peso Total (kg)</th>
+          <th style="width: 45px;">Tipo</th>
+          <th style="width: 80px;">Precio kg venta</th>
+          <th style="width: 75px;">Precio unitario material</th>
+          <th style="width: 45px;">Cant. Pliegues</th>
+          <th style="width: 90px;">Precio pliegue unitario</th>
+          <th style="width: 60px;">Proceso</th>
+          <th style="width: 90px;">Precio Unitario proceso (COP)</th>
+          <th style="width: 80px;">Precio unitario final</th>
+          <th style="width: 80px;">Precio total material + servicios </th>
+          <th style="width: 80px;">Vlr.total ser<span class="texto-iva"> + (mat con iva)</span></th>
+          <th style="width: 55px;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="actions">
+      <button onclick="agregarFila()" id="btnAgregar" style="display: none;">➕ Agregar Fila</button>
+      <div class="total" id="totalFinal">Total<span class="texto-iva"> + IVA (19%)</span>: $0.00</div>
+    </div>
+
+    <div id="pdf-table-wrapper" style="display: none; padding: 20px;"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
