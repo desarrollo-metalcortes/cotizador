@@ -535,6 +535,9 @@ async function exportarPDFAlternativo() {
         if (!checkbox.checked) {
             pdf.text("19%IVA:", totalX + 2, currentY + 6.5);
         }
+  /*       else{
+            pdf.text("test:", totalX + 2, currentY + 6.5);
+        } */
 
         pdf.text(
           totalFinalValue.replace('Total + IVA (19%):', '').trim(),
