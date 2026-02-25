@@ -38,6 +38,28 @@ function redondearAPesos(valor) {
     return Math.round(valor / 50) * 50;
 }
 
+// --- Checkbox borrar-texto-iva ---
+document.addEventListener('DOMContentLoaded', function() {
+  const checkbox = document.getElementById('borrar-texto-iva-checkbox');
+  if (checkbox) {
+    checkbox.addEventListener('change', function() {
+      const spans = document.querySelectorAll('span.texto-iva');
+      const span_sin_iva = document.getElementsByClassName('texto-sin-iva')[0];
+      spans.forEach(span => {
+        if (checkbox.checked) {
+          span.style.display = 'none';
+          span_sin_iva.style.display = '';
+          actualizarTotal(); // Actualizar total al ocultar texto de IVA
+        } else {
+            span.style.display = '';
+            span_sin_iva.style.display = 'none';
+            actualizarTotal(); // Actualizar total al ocultar texto de IVA
+        }
+      });
+    });
+  }
+});
+
 // --- FUNCIONES DE CÁLCULO  ---
 function calcularPrecioPliegueOptimizado(pesoUnitario) {
     const CONFIG_PLIEGUE = {
@@ -509,7 +531,10 @@ async function exportarPDFAlternativo() {
         pdf.setFontSize(8.5);
 
         pdf.text("TOTAL FINAL", totalX + 2, currentY + 3.5);
-        pdf.text("19%IVA:", totalX + 2, currentY + 6.5);
+        const checkbox = document.getElementById('borrar-texto-iva-checkbox');
+        if (!checkbox.checked) {
+            pdf.text("19%IVA:", totalX + 2, currentY + 6.5);
+        }
 
         pdf.text(
           totalFinalValue.replace('Total + IVA (19%):', '').trim(),
@@ -788,8 +813,22 @@ function actualizarTotal() {
       total += valor;
   });
 
+  let texto = '';
+  const checkbox = document.getElementById('borrar-texto-iva-checkbox');
+  if (checkbox) {
+        if (checkbox.checked) {
+            texto = 'Total: '
+        } else {
+            texto = 'Total + IVA (19%):'
+        }
+  }
+
+  //Debo agregar las ultimas 10 lineas  en un momento que esté detectando los cambios en el checkbox para que se actualice el texto cada vez que se cambie el estado del checkbox, pero por ahora lo dejo así para no generar conflictos con el resto del código
+
+
+
   document.getElementById("totalFinal").innerText =
-    `Total <span class="texto-iva">+ IVA (19%)</span>: $${formatCOP(redondearAPesos(total))}`;
+    `${texto} $${formatCOP(redondearAPesos(total))}`;
 }
 
 function agregarFila() {

@@ -113,7 +113,7 @@
           <th style="width: 90px;">Precio Unitario proceso (COP)</th>
           <th style="width: 80px;">Precio unitario final</th>
           <th style="width: 80px;">Precio total material + servicios </th>
-          <th style="width: 80px;">Vlr.total ser<span class="texto-iva"> + (mat con iva)</span></th>
+          <th style="width: 80px;">Vlr.total ser<span class="texto-iva"> + (mat con iva)</span><span class="texto-sin-iva" style="display:none"> + (mat sin iva)</span></th>
           <th style="width: 55px;">Acciones</th>
         </tr>
       </thead>
@@ -122,7 +122,14 @@
 
     <div class="actions">
       <button onclick="agregarFila()" id="btnAgregar" style="display: none;">➕ Agregar Fila</button>
-      <div class="total" id="totalFinal">Total<span class="texto-iva"> + IVA (19%)</span>: $0.00</div>
+      <label class="total" style="margin-right: 10px; display: flex; align-items: center; background-color: rgb(192, 57, 43); color:white; font-size: 0.9rem;">
+        <input type="checkbox" id="borrar-texto-iva-checkbox" style="margin-right: 5px;">
+        Quitar texto IVA
+      </label>
+      <div>
+        <div class="total" id="totalFinal">Total: $0.00</div>
+        <!-- <span class="total texto-iva"> + IVA (19%)</span> -->
+      </div>
     </div>
 
     <div id="pdf-table-wrapper" style="display: none; padding: 20px;"></div>
